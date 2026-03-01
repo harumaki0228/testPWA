@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>英語発音練習プレイヤー</title>
+    
+    <link rel="manifest" href="manifest.json">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="リスニング">
+    <link rel="apple-touch-icon" href="icon-192.png"> <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+        .controls { margin-top: 20px; }
+        button, select { padding: 10px 15px; font-size: 1em; cursor: pointer; margin: 5px; }
+    </style>
+</head>
+<body>
+
+    <h2>発音練習</h2>
+
+    <audio id="myAudio" src="./1.mp3"></audio>
+
+    <div class="controls">
+        <button onclick="playPause()">▶ 再生 / 一時停止</button>
+        <button onclick="rewind()">⏪ 3秒戻る</button>
+        
+        <select id="speedControl" onchange="changeSpeed()">
+            <option value="1.0" selected>標準速度 (1.0x)</option>
+            <option value="0.75">ゆっくり (0.75x)</option>
+            <option value="0.5">さらにゆっくり (0.5x)</option>
+        </select>
+    </div>
+
+    <script>
+        const audio = document.getElementById('myAudio');
+
+        function playPause() {
+            if (audio.paused) { audio.play(); } else { audio.pause(); }
+        }
+
+        function rewind() {
+            audio.currentTime -= 3.0;
+        }
+
+        function changeSpeed() {
+            const speed = document.getElementById('speedControl').value;
+            audio.playbackRate = parseFloat(speed);
+        }
+
+        // Service Workerの登録（PWAに必須）
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker 登録成功:', reg.scope))
+                    .catch(err => console.log('Service Worker 登録失敗:', err));
+            });
+        }
+    </script>
+</body>
+</html>
